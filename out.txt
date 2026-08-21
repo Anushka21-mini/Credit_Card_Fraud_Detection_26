@@ -1,0 +1,129 @@
+python fraud_detection_experiment.py
+======================================================================
+STEP 1: Loading Dataset
+======================================================================
+Shape: (284807, 31)
+Columns: ['Time', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28', 'Amount', 'Class']
+
+Class Distribution:
+Class
+0    284315
+1       492
+Name: count, dtype: int64
+Fraud Rate: 0.1727%
+✔ EDA figure saved.
+
+======================================================================
+STEP 2: Preprocessing & Train/Test Split
+======================================================================
+Train: (227845, 30), Test: (56962, 30)
+Train fraud: 394 (0.173%)
+Test  fraud: 98  (0.172%)
+
+======================================================================
+STEP 3: Class Imbalance Handling
+======================================================================
+After SMOTE     — Train: (454902, 30), Fraud: 227451
+After SMOTE-ENN — Train: (454505, 30), Fraud: 227451
+Class-weight    — Using original train set with class_weight='balanced'
+
+======================================================================
+STEP 4: Training & Evaluation
+======================================================================
+
+── SMOTE ──
+  Logistic Regression     F1=0.1094  ROC-AUC=0.9698  PR-AUC=0.7249
+  Random Forest           F1=0.8205  ROC-AUC=0.9688  PR-AUC=0.8678
+  XGBoost                 F1=0.8018  ROC-AUC=0.9792  PR-AUC=0.8774
+  LightGBM                F1=0.6397  ROC-AUC=0.9694  PR-AUC=0.8085
+
+── SMOTE-ENN ──
+  Logistic Regression     F1=0.1039  ROC-AUC=0.9702  PR-AUC=0.7366
+  Random Forest           F1=0.7941  ROC-AUC=0.9685  PR-AUC=0.8515
+  XGBoost                 F1=0.7281  ROC-AUC=0.9814  PR-AUC=0.8413
+  LightGBM                F1=0.6084  ROC-AUC=0.9832  PR-AUC=0.7556
+
+── Class-Weight ──
+  Logistic Regression     F1=0.1141  ROC-AUC=0.9722  PR-AUC=0.7189
+  Random Forest           F1=0.8587  ROC-AUC=0.9518  PR-AUC=0.8502
+  XGBoost                 F1=0.0000  ROC-AUC=0.9634  PR-AUC=0.6797
+  LightGBM                F1=0.8265  ROC-AUC=0.9331  PR-AUC=0.8381
+
+✔ Performance table saved.
+Imbalance Method               Model  Accuracy  Precision  Recall  F1-Score  ROC-AUC  PR-AUC
+           SMOTE Logistic Regression    0.9743     0.0581  0.9184    0.1094   0.9698  0.7249
+           SMOTE       Random Forest    0.9994     0.8247  0.8163    0.8205   0.9688  0.8678
+           SMOTE             XGBoost    0.9992     0.7311  0.8878    0.8018   0.9792  0.8774
+           SMOTE            LightGBM    0.9983     0.5000  0.8878    0.6397   0.9694  0.8085
+       SMOTE-ENN Logistic Regression    0.9728     0.0551  0.9184    0.1039   0.9702  0.7366
+       SMOTE-ENN       Random Forest    0.9993     0.7642  0.8265    0.7941   0.9685  0.8515
+       SMOTE-ENN             XGBoost    0.9989     0.6385  0.8469    0.7281   0.9814  0.8413
+       SMOTE-ENN            LightGBM    0.9980     0.4628  0.8878    0.6084   0.9832  0.7556
+    Class-Weight Logistic Regression    0.9755     0.0609  0.9184    0.1141   0.9722  0.7189
+    Class-Weight       Random Forest    0.9995     0.9186  0.8061    0.8587   0.9518  0.8502
+    Class-Weight             XGBoost    0.9983     0.0000  0.0000    0.0000   0.9634  0.6797
+    Class-Weight            LightGBM    0.9994     0.8265  0.8265    0.8265   0.9331  0.8381
+
+Plotting ROC & PR curves for all models under SMOTE...
+✔ ROC/PR figure saved.
+✔ Confusion matrices figure saved.
+
+======================================================================
+STEP 5: SHAP Analysis (Best model: XGBoost + SMOTE)
+======================================================================
+SHAP/LIME sample: 200 instances (98 fraud + 102 non-fraud)
+Background dataset has 500 samples but max_samples=100. Subsampling to 100 samples for SHAP value computation. To use all samples, set max_samples=500 when initializing the masker.
+✔ SHAP summary plot saved.
+✔ SHAP bar chart saved.
+✔ SHAP local waterfall plots saved.
+✔ SHAP dependence plots saved.
+
+======================================================================
+STEP 6: LIME Analysis
+======================================================================
+Fraud instances available for LIME: 98
+✔ LIME local explanations saved (HTML + PNG).
+✔ LIME importance table saved.
+
+======================================================================
+STEP 7: SHAP vs LIME Agreement Analysis
+======================================================================
+Features in common (SHAP global vs LIME): 16
+Spearman Rank Correlation (SHAP vs LIME): ρ = 0.6353, p = 0.0082
+✔ SHAP vs LIME agreement table saved.
+✔ SHAP vs LIME agreement scatter plot saved.
+
+======================================================================
+STEP 8: 5-Fold Stratified Cross-Validation (XGBoost + SMOTE)
+======================================================================
+   Metric   Mean    Std
+ F1-Score 0.9997 0.0001
+  ROC-AUC 1.0000 0.0000
+Precision 0.9995 0.0002
+   Recall 1.0000 0.0000
+✔ Cross-validation results saved.
+
+======================================================================
+ALL STEPS COMPLETE — Output Summary
+======================================================================
+
+📁 results/
+├── figures/
+│   ├── fig1_eda_overview.png          ← Dataset EDA (class dist, amount, time)
+│   ├── fig2_roc_pr_curves.png         ← ROC & PR curves (all models & methods)
+│   ├── fig3_confusion_matrices.png    ← Confusion matrices (XGBoost × 3 methods)
+│   └── fig9_shap_lime_agreement.png   ← SHAP vs LIME agreement scatter
+├── tables/
+│   ├── table2_performance_results.csv ← All model metrics (Table 2 in paper)
+│   ├── table3_shap_feature_importance.csv
+│   ├── table4_lime_feature_importance.csv
+│   ├── table5_shap_lime_agreement.csv
+│   └── table6_cv_results.csv          ← 5-fold CV results
+├── shap/
+│   ├── fig4_shap_summary.png          ← Beeswarm global summary
+│   ├── fig5_shap_bar.png              ← Top-15 mean |SHAP|
+│   ├── fig6_shap_local_fraud_1-3.png  ← Waterfall plots (local)
+│   └── fig7_shap_dependence.png       ← Dependence plots (top 3 features)
+└── lime/
+    ├── fig8_lime_local_fraud_1-3.png  ← LIME bar charts (local)
+    └── lime_fraud_1-3.html            ← LIME interactive HTML reports
